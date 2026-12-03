@@ -29,9 +29,11 @@ export const LLM_ERROR_TEXT: Record<LLMErrorCode, string> = {
 const TIMEOUT_MS = 90_000; // reasoning models can be slow
 const MAX_RATE_RETRIES = 2;
 
+type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+
 interface ChatMessage {
   role: "system" | "user" | "assistant";
-  content: string;
+  content: string | ContentPart[];
 }
 
 function config() {
@@ -44,8 +46,9 @@ function config() {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function chat(messages: ChatMessage[], temperature: number): Promise<string> {
-  const { baseUrl, apiKey, model } = config();
+async function chat(messages: ChatMessage[], temperature: number, modelOverride?: string): Promise<string> {
+  const { baseUrl, apiKey, model: defaultModel } = config();
+  const model = modelOverride || defaultModel;
   for (let attempt = 0; ; attempt++) {
     let res: Response;
     try {
@@ -110,14 +113,23 @@ export async function chatJSON<T>(
   system: string,
   user: string,
   schema: ZodType<T>,
-  { temperature = 0.4 }: { temperature?: number } = {}
+  { temperature = 0.4, model, imageDataUrl }: { temperature?: number; model?: string; imageDataUrl?: string } = {}
 ): Promise<T> {
   const messages: ChatMessage[] = [
     { role: "system", content: system },
-    { role: "user", content: user },
+    {
+      role: "user",
+      // With a photo: send text + image together (OpenAI-compatible "image_url" part).
+      content: imageDataUrl
+        ? [
+            { type: "text", text: user },
+            { type: "image_url", image_url: { url: imageDataUrl } },
+          ]
+        : user,
+    },
   ];
   for (let attempt = 0; attempt < 2; attempt++) {
-    const reply = await chat(messages, temperature);
+    const reply = await chat(messages, temperature, model);
     let problem: string;
     try {
       const parsed = schema.safeParse(extractJSON(reply));
