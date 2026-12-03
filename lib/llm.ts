@@ -17,13 +17,13 @@ export class LLMError extends Error {
 
 /** Friendly words for the UI. */
 export const LLM_ERROR_TEXT: Record<LLMErrorCode, string> = {
-  no_key: "The trip planner isn't set up yet (missing AI key on the server).",
-  bad_key: "The trip planner's AI key was not accepted. Please check the key on the server.",
-  quota: "The AI planner has used up its quota for now. Please try again later.",
-  rate_limit: "The AI planner is busy. Please try again in a minute.",
+  no_key: "The receipt reader isn't set up yet (missing AI key on the server).",
+  bad_key: "The receipt reader's AI key was not accepted. Please check the key on the server.",
+  quota: "The receipt reader has used up its AI quota for now. Please try again later.",
+  rate_limit: "The receipt reader is busy. Please try again in a minute.",
   bad_output: "The AI gave an answer we couldn't use. Please try again.",
-  network: "We couldn't reach the AI planner. Check your internet and try again.",
-  http: "The AI planner had a problem. Please try again.",
+  network: "We couldn't reach the receipt reader. Check your internet and try again.",
+  http: "The receipt reader had a problem. Please try again.",
 };
 
 const TIMEOUT_MS = 90_000; // reasoning models can be slow
